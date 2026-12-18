@@ -87,7 +87,7 @@ MAPS = [
         "filename": "map2_west_midwest.png",
         "title": "WEST COAST  ↔  MIDWEST",
         "slide": "SLIDE 2 OF 3",
-        "extent": [-126, -83, 27, 50],
+        "extent": [-126, -83, 21, 56],
         "show_rockies": True,
         "airports": [
             "SEA", "PDX", "SFO", "LAX", "SAN", "LAS", "PHX",
@@ -106,7 +106,7 @@ MAPS = [
         "filename": "map3_midwest_east.png",
         "title": "MIDWEST  ↔  EAST COAST",
         "slide": "SLIDE 3 OF 3",
-        "extent": [-100, -68, 24, 46],
+        "extent": [-100, -68, 22, 48],
         "show_rockies": False,
         "airports": [
             "MSP", "ORD", "SDF", "DFW", "IAH",
