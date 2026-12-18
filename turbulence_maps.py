@@ -18,19 +18,32 @@ AIRPORTS = {
     "HNL": (21.3187, -157.9224),
     "OGG": (20.8986, -156.4305),
     "KOA": (19.7388, -156.0456),
-    # West Coast
+    # Alaska
+    "ANC": (61.1743, -149.9985),
+    # West Coast & Southwest
     "SEA": (47.4502, -122.3088),
     "PDX": (45.5898, -122.5951),
     "SFO": (37.6213, -122.3790),
     "LAX": (33.9416, -118.4085),
     "SAN": (32.7338, -117.1933),
-    # Midwest / Mountain
+    "LAS": (36.0840, -115.1537),
+    "PHX": (33.4342, -112.0080),
+    "SLC": (40.7899, -111.9791),
+    # Mountain / Midwest / South Central
     "DEN": (39.8561, -104.6737),
     "DFW": (32.8998, -97.0403),
+    "IAH": (29.9902, -95.3368),
+    "MSP": (44.8848, -93.2223),
     "ORD": (41.9742, -87.9073),
-    # East Coast
+    "SDF": (38.1744, -85.7364),
+    # East Coast & Southeast
     "ATL": (33.6407, -84.4277),
+    "MCO": (28.4312, -81.3081),
+    "CLT": (35.2140, -80.9431),
     "MIA": (25.7959, -80.2870),
+    "RDU": (35.8801, -78.7880),
+    "IAD": (38.9531, -77.4565),
+    "EWR": (40.6895, -74.1745),
     "JFK": (40.6413, -73.7781),
     "BOS": (42.3656, -71.0096),
 }
@@ -38,32 +51,52 @@ AIRPORTS = {
 MAPS = [
     {
         "filename": "map1_hawaii_mainland.png",
-        "title": "LIVE SKY REPORT (1/3): HAWAIʻI ↔ MAINLAND",
-        "extent": [-163, -114, 17, 50],
-        "airports": ["LIH", "HNL", "OGG", "KOA", "SEA", "PDX", "SFO", "LAX", "SAN"],
+        "title": "LIVE SKY REPORT (1/3): HAWAIʻI & ALASKA ↔ MAINLAND",
+        "extent": [-163, -110, 17, 64],
+        "airports": [
+            "LIH", "HNL", "OGG", "KOA", "ANC",
+            "SEA", "PDX", "SFO", "LAX", "SAN", "LAS", "PHX",
+        ],
         "routes": [
             ("HNL", "LAX"), ("HNL", "SFO"), ("HNL", "SEA"), ("HNL", "PDX"),
-            ("OGG", "LAX"), ("OGG", "SFO"), ("LIH", "LAX"), ("KOA", "SFO"), ("HNL", "SAN"),
+            ("HNL", "SAN"), ("HNL", "LAS"), ("HNL", "PHX"), ("HNL", "ANC"),
+            ("OGG", "LAX"), ("OGG", "SFO"), ("LIH", "LAX"), ("KOA", "SFO"),
+            ("ANC", "SEA"), ("ANC", "PDX"), ("ANC", "LAX"),
         ],
     },
     {
         "filename": "map2_west_midwest.png",
         "title": "LIVE SKY REPORT (2/3): WEST COAST ↔ MIDWEST",
-        "extent": [-126, -85, 29, 50],
-        "airports": ["SEA", "SFO", "LAX", "DEN", "DFW", "ORD"],
+        "extent": [-126, -83, 27, 50],
+        "airports": [
+            "SEA", "PDX", "SFO", "LAX", "SAN", "LAS", "PHX",
+            "SLC", "DEN", "DFW", "IAH", "MSP", "ORD", "SDF",
+        ],
         "routes": [
-            ("SEA", "DEN"), ("SEA", "ORD"), ("SFO", "DEN"),
-            ("SFO", "ORD"), ("LAX", "DEN"), ("LAX", "DFW"), ("DEN", "ORD"), ("DEN", "DFW"),
+            ("SEA", "DEN"), ("SEA", "MSP"), ("SEA", "ORD"),
+            ("PDX", "SLC"), ("PDX", "DEN"), ("SFO", "SLC"), ("SFO", "DEN"), ("SFO", "ORD"),
+            ("LAX", "SLC"), ("LAX", "DEN"), ("LAX", "DFW"), ("LAX", "IAH"),
+            ("SAN", "PHX"), ("LAS", "DEN"), ("PHX", "DFW"), ("PHX", "ORD"),
+            ("SLC", "DEN"), ("DEN", "MSP"), ("DEN", "ORD"), ("DEN", "DFW"),
+            ("DFW", "IAH"), ("ORD", "SDF"), ("MSP", "ORD"),
         ],
     },
     {
         "filename": "map3_midwest_east.png",
         "title": "LIVE SKY REPORT (3/3): MIDWEST ↔ EAST COAST",
         "extent": [-100, -68, 24, 46],
-        "airports": ["ORD", "DFW", "ATL", "MIA", "JFK", "BOS"],
+        "airports": [
+            "MSP", "ORD", "SDF", "DFW", "IAH",
+            "ATL", "CLT", "RDU", "MCO", "MIA", "IAD", "EWR", "JFK", "BOS",
+        ],
         "routes": [
-            ("ORD", "BOS"), ("ORD", "JFK"), ("ORD", "ATL"),
-            ("DFW", "ATL"), ("ATL", "MIA"), ("ATL", "JFK"), ("JFK", "BOS"),
+            ("MSP", "BOS"), ("MSP", "JFK"), ("MSP", "ATL"),
+            ("ORD", "BOS"), ("ORD", "EWR"), ("ORD", "JFK"), ("ORD", "IAD"),
+            ("ORD", "CLT"), ("ORD", "ATL"), ("ORD", "SDF"),
+            ("SDF", "ATL"), ("SDF", "CLT"), ("SDF", "EWR"),
+            ("DFW", "ATL"), ("DFW", "CLT"), ("DFW", "MIA"), ("IAH", "ATL"), ("IAH", "MIA"),
+            ("ATL", "MCO"), ("ATL", "MIA"), ("ATL", "CLT"), ("ATL", "IAD"), ("ATL", "JFK"),
+            ("CLT", "RDU"), ("CLT", "BOS"), ("CLT", "MCO"), ("IAD", "EWR"), ("JFK", "BOS"),
         ],
     },
 ]
@@ -141,7 +174,7 @@ def plot_map(cfg, df, timestamp_str):
         lat2, lon2 = AIRPORTS[dest]
         ax.plot(
             [lon1, lon2], [lat1, lat2],
-            color="#a8dadc", linewidth=1.6, alpha=0.55,
+            color="#a8dadc", linewidth=1.3, alpha=0.45,
             linestyle="--", transform=ccrs.Geodetic(),
         )
 
@@ -149,7 +182,7 @@ def plot_map(cfg, df, timestamp_str):
     df_sorted = df.assign(rank=df["severity"].map(lambda s: SEVERITY_MAP[s][2])).sort_values("rank")
     for sev, group in df_sorted.groupby("severity", sort=False):
         color, _, rank = SEVERITY_MAP[sev]
-        size = 38 + (rank * 18)
+        size = 36 + (rank * 18)
         ax.scatter(
             group["longitude"], group["latitude"],
             c=color, s=size, alpha=0.85, edgecolors="white", linewidths=0.4,
@@ -159,16 +192,16 @@ def plot_map(cfg, df, timestamp_str):
     # Plot airport codes
     for code in cfg["airports"]:
         lat, lon = AIRPORTS[code]
-        ax.plot(lon, lat, marker="o", color="white", markersize=6, transform=ccrs.PlateCarree(), zorder=10)
+        ax.plot(lon, lat, marker="o", color="white", markersize=5, transform=ccrs.PlateCarree(), zorder=10)
         ax.text(
-            lon + 0.5, lat + 0.5, code,
-            color="white", fontsize=11, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.2", facecolor="#0b132b", edgecolor="#5bc0be", alpha=0.85),
+            lon + 0.4, lat + 0.4, code,
+            color="white", fontsize=9.5, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#0b132b", edgecolor="#5bc0be", alpha=0.85),
             transform=ccrs.PlateCarree(), zorder=11,
         )
 
     # Title & Date Stamp
-    plt.suptitle(cfg["title"], color="white", fontsize=20, fontweight="bold", y=0.95)
+    plt.suptitle(cfg["title"], color="white", fontsize=19, fontweight="bold", y=0.95)
     ax.set_title(
         f"Live Pilot Reports (PIREPs)  |  {timestamp_str}",
         color="#a8dadc", fontsize=13, pad=12,
@@ -224,7 +257,7 @@ Live PIREP Breakdown (recent pilot reports):
 - Severe / Extreme: {sev}
 
 Swipe through all 3 maps to check your corridor:
-1) Hawaiʻi ↔ U.S. Mainland
+1) Hawaiʻi & Alaska ↔ Mainland
 2) West Coast ↔ Midwest
 3) Midwest ↔ East Coast
 
