@@ -43,7 +43,10 @@ jobs:
       - name: Generate Aircraft & Route Spotlight
         run: python aircraft_route_spotlight.py
 
-      - name: Upload maps, hub forecast, spotlight, and captions as downloadable Artifact
+      - name: Generate Terminal Caffeine & Airport Hack Card
+        run: python terminal_caffeine_hacks.py
+
+      - name: Upload all images and captions as downloadable Artifact
         uses: actions/upload-artifact@v4
         with:
           name: daily-turbulence-report
@@ -54,6 +57,8 @@ jobs:
             latest/hub_coffee_forecast.png
             latest/aircraft_route_spotlight.png
             latest/spotlight_caption.txt
+            latest/terminal_caffeine_hack.png
+            latest/caffeine_hack_caption.txt
             instagram_caption.txt
           retention-days: 7
 
@@ -64,7 +69,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add latest/
-          git diff --staged --quiet || git commit -m "Update live turbulence maps, hub forecast & spotlight ($(date -u +'%Y-%m-%d'))"
+          git diff --staged --quiet || git commit -m "Update Jetstream Cafe daily posts ($(date -u +'%Y-%m-%d'))"
           git fetch origin main
           git rebase origin/main
           git push origin main --force-with-lease
