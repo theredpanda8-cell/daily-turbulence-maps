@@ -12,21 +12,21 @@ import pandas as pd
 import requests
 
 # ---------------------------------------------------------------------------
-# 1. Brand Theme: Jetstream Cafe Palette & Configuration
+# 1. Brand Theme: Jetstream Cafe (Cockpit Cyan & Afterburner Red)
 # ---------------------------------------------------------------------------
 THEME = {
-    "bg": "#1a1310",          # Deep espresso canvas
-    "ocean": "#141d24",       # Midnight slate ocean
-    "land": "#2b211c",        # Warm roasted coffee land
-    "coast": "#c7a98c",       # Latte foam coastlines
-    "states": "#4a3b34",      # Subtle cocoa state borders
-    "mtn_fill": "#3d2f28",    # Subtle mountain shade
-    "mtn_edge": "#8f715a",    # Warm sandstone ridgeline
-    "route": "#e0a458",       # Caramel route arcs
-    "text_main": "#fdf6ec",   # Steamed milk white
-    "text_sub": "#d5bda2",    # Oat milk tan
-    "accent": "#e0a458",      # Caramel gold
-    "badge_bg": "#261c17",    # Espresso card fill
+    "bg": "#060b14",          # Deep cockpit black-blue
+    "ocean": "#04080f",       # Midnight navy ocean
+    "land": "#111c2d",        # Stealth fighter slate
+    "coast": "#00d4ff",       # Electric cyan coastlines
+    "states": "#1e3a5f",      # Subtle steel-blue state borders
+    "mtn_fill": "#192a45",    # Dark mountain shade
+    "mtn_edge": "#00b4d8",    # Cyan mountain ridgeline
+    "route": "#00d4ff",       # Cyan dashed route arcs
+    "text_main": "#f0f9ff",   # Crisp white-ice text
+    "text_sub": "#94d2e6",    # Cool cyan-grey subtext
+    "accent": "#ff2e43",      # Afterburner neon red
+    "badge_bg": "#0b1628",    # Dark HUD pill fill
 }
 
 AIRPORTS = {
@@ -124,12 +124,12 @@ MAPS = [
     },
 ]
 
-# Coffeehouse-themed severity labels & warm, high-contrast colors
+# Coffeehouse-themed severity labels & high-contrast colors
 SEVERITY_MAP = {
     "NEG": ("#52b788", "Smooth Sip", 0),
     "LGT": ("#f4c95d", "Light Foam", 1),
     "MOD": ("#e77f3c", "Bumpy Brew", 2),
-    "SEV": ("#d64045", "Spill Alert", 3),
+    "SEV": ("#ff2e43", "Spill Alert", 3),
     "EXTM": ("#a663cc", "Hold the Mug", 4),
 }
 
@@ -201,7 +201,6 @@ def get_sky_vibe(df):
 # 4. Draw Stylized Rocky Mountain Peaks & Shading
 # ---------------------------------------------------------------------------
 def draw_rocky_mountains(ax):
-    # Subtle shaded corridor polygon approximating the U.S. Rockies
     rocky_poly = [
         (-115.2, 49.0), (-112.5, 49.0), (-109.5, 45.2),
         (-107.2, 42.5), (-105.0, 40.5), (-104.8, 37.5),
@@ -216,24 +215,21 @@ def draw_rocky_mountains(ax):
     )
     ax.add_patch(patch)
 
-    # Stylized tiny mountain chevron peaks along the spine
     peaks = [
         (-113.8, 48.2), (-112.4, 46.7), (-110.8, 44.6),
         (-109.6, 43.2), (-108.1, 41.5), (-106.4, 39.8),
         (-106.2, 38.1), (-107.1, 36.6), (-106.8, 35.1),
     ]
     for lon, lat in peaks:
-        # Left lit slope, right shaded slope
         xs = np.array([lon - 0.65, lon, lon + 0.65])
         ys = np.array([lat - 0.35, lat + 0.45, lat - 0.35])
         ax.fill(
             xs, ys,
-            facecolor="#5a453a", edgecolor=THEME["coast"],
+            facecolor="#243b5e", edgecolor=THEME["coast"],
             linewidth=0.7, alpha=0.65,
             transform=ccrs.PlateCarree(), zorder=1.5,
         )
 
-    # Subtle tilted label
     ax.text(
         -109.7, 41.7, "ROCKY\nMOUNTAINS",
         ha="center", va="center", rotation=-22,
@@ -248,21 +244,21 @@ def draw_rocky_mountains(ax):
 def plot_map(cfg, df, timestamp_str, roast_badge):
     fig = plt.figure(figsize=(10.8, 13.5), dpi=100, facecolor=THEME["bg"])
 
-    # Outer double-border "Cafe Menu Card" frame
+    # Outer double-border HUD frame
     border_outer = mpatches.Rectangle(
         (0.018, 0.015), 0.964, 0.97,
         transform=fig.transFigure, fill=False,
-        edgecolor=THEME["accent"], linewidth=1.8, alpha=0.75,
+        edgecolor=THEME["accent"], linewidth=1.8, alpha=0.85,
     )
     border_inner = mpatches.Rectangle(
         (0.026, 0.022), 0.948, 0.956,
         transform=fig.transFigure, fill=False,
-        edgecolor=THEME["text_sub"], linewidth=0.6, alpha=0.45,
+        edgecolor=THEME["coast"], linewidth=0.6, alpha=0.45,
     )
     fig.add_artist(border_outer)
     fig.add_artist(border_inner)
 
-    # Expanded map area to eliminate excess empty space
+    # Expanded map area
     ax = fig.add_axes([0.045, 0.165, 0.91, 0.615], projection=ccrs.PlateCarree())
     ax.set_extent(cfg["extent"], crs=ccrs.PlateCarree())
 
@@ -280,15 +276,15 @@ def plot_map(cfg, df, timestamp_str, roast_badge):
     for spine in ax.spines.values():
         spine.set_edgecolor(THEME["accent"])
         spine.set_linewidth(1.3)
-        spine.set_alpha(0.8)
+        spine.set_alpha(0.85)
 
-    # Warmer caramel dashed great-circle route lines
+    # Cyan dashed great-circle route lines
     for orig, dest in cfg["routes"]:
         lat1, lon1 = AIRPORTS[orig]
         lat2, lon2 = AIRPORTS[dest]
         ax.plot(
             [lon1, lon2], [lat1, lat2],
-            color=THEME["route"], linewidth=1.6, alpha=0.48,
+            color=THEME["route"], linewidth=1.5, alpha=0.42,
             linestyle="--", transform=ccrs.Geodetic(), zorder=2,
         )
 
@@ -301,7 +297,7 @@ def plot_map(cfg, df, timestamp_str, roast_badge):
         # Outer soft glow halo
         ax.scatter(
             group["longitude"], group["latitude"],
-            c=color, s=base_size * 4.5, alpha=0.17,
+            c=color, s=base_size * 4.5, alpha=0.18,
             edgecolors="none", transform=ccrs.PlateCarree(), zorder=3 + rank,
         )
         # Inner crisp core
@@ -312,7 +308,7 @@ def plot_map(cfg, df, timestamp_str, roast_badge):
             transform=ccrs.PlateCarree(), zorder=4 + rank,
         )
 
-    # Airport pins & espresso-pill labels
+    # Airport pins & HUD pill labels
     for code in cfg["airports"]:
         lat, lon = AIRPORTS[code]
         ax.plot(
@@ -327,7 +323,7 @@ def plot_map(cfg, df, timestamp_str, roast_badge):
             bbox=dict(
                 boxstyle="round,pad=0.22",
                 facecolor=THEME["badge_bg"],
-                edgecolor=THEME["accent"],
+                edgecolor=THEME["coast"],
                 linewidth=0.9,
                 alpha=0.94,
             ),
@@ -356,11 +352,11 @@ def plot_map(cfg, df, timestamp_str, roast_badge):
         0.045, 0.802, f"  {cfg['slide']}  ",
         ha="left", va="center", color=THEME["bg"],
         fontsize=10, fontweight="bold", family="monospace",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor=THEME["text_sub"], edgecolor="none"),
+        bbox=dict(boxstyle="round,pad=0.25", facecolor=THEME["coast"], edgecolor="none"),
     )
     fig.text(
         0.955, 0.802, f"  {roast_badge}  ",
-        ha="right", va="center", color=THEME["bg"],
+        ha="right", va="center", color=THEME["text_main"],
         fontsize=10, fontweight="bold", family="monospace",
         bbox=dict(boxstyle="round,pad=0.25", facecolor=THEME["accent"], edgecolor="none"),
     )
@@ -407,6 +403,15 @@ def plot_map(cfg, df, timestamp_str, roast_badge):
         "@jetstreamcafe  •  Live Data: NOAA Aviation Weather Center (aviationweather.gov)",
         ha="center", va="center", color=THEME["text_sub"], fontsize=10,
     )
+
+    # Optional: Stamp your Jetstream Cafe profile photo (logo.jpg) into top-left
+    try:
+        logo_img = plt.imread("logo.jpg")
+        logo_ax = fig.add_axes([0.045, 0.855, 0.095, 0.095], anchor="NW", zorder=20)
+        logo_ax.imshow(logo_img)
+        logo_ax.axis("off")
+    except FileNotFoundError:
+        pass
 
     plt.savefig(cfg["filename"], facecolor=fig.get_facecolor())
     plt.close(fig)
