@@ -86,15 +86,16 @@ def fetch_live_pireps():
     resp = requests.get(url, headers=headers, timeout=20)
     resp.raise_for_status()
 
-    # The cache CSV has 5 metadata header lines before the actual CSV header
+    # The cache CSV has metadata header lines before the actual CSV header
     raw_text = gzip.decompress(resp.content).decode("utf-8", errors="ignore")
     lines = raw_text.splitlines()
     header_idx = next(i for i, line in enumerate(lines) if line.startswith("receipt_time"))
-   df = pd.read_csv(
-    io.StringIO("\n".join(lines[header_idx:])),
-    on_bad_lines="skip",
-    engine="python",
-)
+
+    df = pd.read_csv(
+        io.StringIO("\n".join(lines[header_idx:])),
+        on_bad_lines="skip",
+        engine="python",
+    )
 
     # Keep rows with valid lat/lon and turbulence info
     df = df.dropna(subset=["latitude", "longitude"])
@@ -217,10 +218,10 @@ def build_caption(df, timestamp_str):
 Sky Vibe: {vibe}
 
 Live PIREP Breakdown (recent pilot reports):
-• Smooth Sailing: {smooth}
-• Light Chop: {light}
-• Moderate Bumps: {mod}
-• Severe / Extreme: {sev}
+- Smooth Sailing: {smooth}
+- Light Chop: {light}
+- Moderate Bumps: {mod}
+- Severe / Extreme: {sev}
 
 Swipe through all 3 maps to check your corridor:
 1) Hawaiʻi ↔ U.S. Mainland
