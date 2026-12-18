@@ -11,7 +11,6 @@ TEXT_MAIN = "#F1F5F9"
 TEXT_MUTED = "#94A3B8"
 ACCENT_GOLD = "#F59E0B"
 ACCENT_BLUE = "#38BDF8"
-ACCENT_GREEN = "#22C55E"
 
 # --- CURATED SPOTLIGHT LIBRARY (Alternates Aircraft & Routes) ---
 SPOTLIGHTS = [
@@ -64,7 +63,7 @@ SPOTLIGHTS = [
         "badge_color": ACCENT_BLUE,
         "code": "WRY → PPW",
         "title": "World's Shortest Flight",
-        "subtitle": "Loganair  •  Britten-Norman Islander",
+        "subtitle": "Loganair  •  Britten-Norman BN-2 Islander",
         "stats": [
             ("DISTANCE", "1.7 mi"),
             ("FLIGHT TIME", "~90 sec"),
@@ -108,7 +107,7 @@ SPOTLIGHTS = [
         "badge_color": ACCENT_BLUE,
         "code": "HNL → BOS",
         "title": "Marathon Domestic Hop",
-        "subtitle": "Longest U.S. Nonstop  •  Airbus A330-200",
+        "subtitle": "Hawaiian Airlines  •  Airbus A330-200",
         "stats": [
             ("DISTANCE", "5,095 mi"),
             ("FLIGHT TIME", "~9h 45m"),
@@ -213,27 +212,27 @@ def generate_card(
         ax.text(x + 28, y + 82, label, fontsize=13, fontweight="bold", color=TEXT_MUTED)
         ax.text(x + 28, y + 32, val, fontsize=30, fontweight="bold", color=TEXT_MAIN)
 
-    # Fun Fact Box
+    # Fun Fact Box (widened wrap + smaller font so it stays neatly inside)
     fact_box = patches.FancyBboxPatch(
         (60, 355), 960, 225,
         boxstyle="round,pad=0,rounding_size=18",
         facecolor=CARD_BG, edgecolor="#26364D", linewidth=1.5
     )
     ax.add_patch(fact_box)
-    ax.text(90, 535, "WHY IT'S COOL", fontsize=14, fontweight="bold", color=ACCENT_GOLD)
-    wrapped_fact = textwrap.fill(item["fact"], width=54)
-    ax.text(90, 495, wrapped_fact, fontsize=20, color=TEXT_MAIN, va="top", linespacing=1.45)
+    ax.text(90, 540, "WHY IT'S COOL", fontsize=14, fontweight="bold", color=ACCENT_GOLD)
+    wrapped_fact = textwrap.fill(item["fact"], width=64)
+    ax.text(90, 508, wrapped_fact, fontsize=17, color=TEXT_MAIN, va="top", linespacing=1.35)
 
-    # Seat / Window Tip Box
+    # Seat / Window Tip Box (adjusted spacing for clean 2-line fit)
     tip_box = patches.FancyBboxPatch(
         (60, 235), 960, 95,
         boxstyle="round,pad=0,rounding_size=14",
         facecolor="#122133", edgecolor=ACCENT_BLUE, linewidth=1.5
     )
     ax.add_patch(tip_box)
-    ax.text(90, 294, "PRO WINDOW / SEAT TIP", fontsize=12, fontweight="bold", color=ACCENT_BLUE)
-    wrapped_tip = textwrap.fill(item["window_tip"], width=66)
-    ax.text(90, 260, wrapped_tip, fontsize=16, color=TEXT_MAIN, va="center")
+    ax.text(90, 302, "PRO WINDOW / SEAT TIP", fontsize=12, fontweight="bold", color=ACCENT_BLUE)
+    wrapped_tip = textwrap.fill(item["window_tip"], width=76)
+    ax.text(90, 266, wrapped_tip, fontsize=15, color=TEXT_MAIN, va="center", linespacing=1.25)
 
     # Coffee Pairing Strip
     coffee_box = patches.FancyBboxPatch(
@@ -259,7 +258,8 @@ def generate_card(
 
     # Ready-to-post Instagram caption
     caption = (
-        f"✈️ {item['type']}: {item['code']} — {item['title']}\n\n"
+        f"✈️ {item['type']}: {item['code']} — {item['title']}\n"
+        f"{item['subtitle']}\n\n"
         f"{item['caption_hook']}\n\n"
         f"{item['fact']}\n\n"
         f"☕ Paired with: {item['coffee_pairing']} ({item['coffee_note']})\n"
