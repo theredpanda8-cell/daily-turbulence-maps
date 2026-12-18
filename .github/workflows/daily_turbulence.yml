@@ -37,7 +37,10 @@ jobs:
       - name: Generate live turbulence maps and caption
         run: python turbulence_maps.py
 
-      - name: Upload maps and caption as downloadable Artifact
+      - name: Generate Hub Weather & Coffee Forecast
+        run: python hub_coffee_forecast.py
+
+      - name: Upload maps, hub forecast, and caption as downloadable Artifact
         uses: actions/upload-artifact@v4
         with:
           name: daily-turbulence-report
@@ -45,6 +48,7 @@ jobs:
             map1_hawaii_mainland.png
             map2_west_midwest.png
             map3_midwest_east.png
+            latest/hub_coffee_forecast.png
             instagram_caption.txt
           retention-days: 7
 
@@ -55,7 +59,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add latest/
-          git diff --staged --quiet || git commit -m "Update live turbulence maps ($(date -u +'%Y-%m-%d'))"
+          git diff --staged --quiet || git commit -m "Update live turbulence maps & hub forecast ($(date -u +'%Y-%m-%d'))"
           git fetch origin main
           git rebase origin/main
           git push origin main --force-with-lease
