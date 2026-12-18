@@ -5,13 +5,27 @@ from zoneinfo import ZoneInfo
 
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
+import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import pandas as pd
 import requests
 
 # ---------------------------------------------------------------------------
-# 1. Configuration: Routes & Severity Styling
+# 1. Brand Theme: Jetstream Cafe Palette & Configuration
 # ---------------------------------------------------------------------------
+THEME = {
+    "bg": "#1a1310",          # Deep espresso canvas
+    "ocean": "#141d24",       # Midnight slate ocean
+    "land": "#2b211c",        # Warm roasted coffee land
+    "coast": "#c7a98c",       # Latte foam coastlines
+    "states": "#4a3b34",      # Subtle cocoa state borders
+    "route": "#f0dfc8",       # Warm cream route arcs
+    "text_main": "#fdf6ec",   # Steamed milk white
+    "text_sub": "#d5bda2",    # Oat milk tan
+    "accent": "#e0a458",      # Caramel gold
+    "badge_bg": "#261c17",    # Espresso card fill
+}
+
 AIRPORTS = {
     # Hawaiʻi
     "LIH": (21.9760, -159.3390),
@@ -51,7 +65,8 @@ AIRPORTS = {
 MAPS = [
     {
         "filename": "map1_hawaii_mainland.png",
-        "title": "LIVE SKY REPORT (1/3): HAWAIʻI & ALASKA ↔ MAINLAND",
+        "title": "HAWAIʻI & ALASKA  ↔  MAINLAND",
+        "slide": "SLIDE 1 OF 3",
         "extent": [-163, -110, 17, 64],
         "airports": [
             "LIH", "HNL", "OGG", "KOA", "ANC",
@@ -66,7 +81,8 @@ MAPS = [
     },
     {
         "filename": "map2_west_midwest.png",
-        "title": "LIVE SKY REPORT (2/3): WEST COAST ↔ MIDWEST",
+        "title": "WEST COAST  ↔  MIDWEST",
+        "slide": "SLIDE 2 OF 3",
         "extent": [-126, -83, 27, 50],
         "airports": [
             "SEA", "PDX", "SFO", "LAX", "SAN", "LAS", "PHX",
@@ -83,7 +99,8 @@ MAPS = [
     },
     {
         "filename": "map3_midwest_east.png",
-        "title": "LIVE SKY REPORT (3/3): MIDWEST ↔ EAST COAST",
+        "title": "MIDWEST  ↔  EAST COAST",
+        "slide": "SLIDE 3 OF 3",
         "extent": [-100, -68, 24, 46],
         "airports": [
             "MSP", "ORD", "SDF", "DFW", "IAH",
@@ -101,13 +118,13 @@ MAPS = [
     },
 ]
 
-# Severity colors & labels
+# Coffeehouse-themed severity labels & warm, high-contrast colors
 SEVERITY_MAP = {
-    "NEG": ("#2ecc71", "Smooth", 0),
-    "LGT": ("#f1c40f", "Light Chop", 1),
-    "MOD": ("#e67e22", "Moderate Bumps", 2),
-    "SEV": ("#e74c3c", "Severe", 3),
-    "EXTM": ("#8e44ad", "Extreme", 4),
+    "NEG": ("#52b788", "Smooth Sip", 0),
+    "LGT": ("#f4c95d", "Light Foam", 1),
+    "MOD": ("#e77f3c", "Bumpy Brew", 2),
+    "SEV": ("#d64045", "Spill Alert", 3),
+    "EXTM": ("#a663cc", "Hold the Mug", 4),
 }
 
 # ---------------------------------------------------------------------------
@@ -115,11 +132,10 @@ SEVERITY_MAP = {
 # ---------------------------------------------------------------------------
 def fetch_live_pireps():
     url = "https://aviationweather.gov/data/cache/aircraftreports.cache.csv.gz"
-    headers = {"User-Agent": "HawaiiAviationIGBot/1.0 (contact@example.com)"}
+    headers = {"User-Agent": "JetstreamCafeIGBot/1.0"}
     resp = requests.get(url, headers=headers, timeout=20)
     resp.raise_for_status()
 
-    # The cache CSV has metadata header lines before the actual CSV header
     raw_text = gzip.decompress(resp.content).decode("utf-8", errors="ignore")
     lines = raw_text.splitlines()
     header_idx = next(i for i, line in enumerate(lines) if line.startswith("receipt_time"))
@@ -130,7 +146,6 @@ def fetch_live_pireps():
         engine="python",
     )
 
-    # Keep rows with valid lat/lon and turbulence info
     df = df.dropna(subset=["latitude", "longitude"])
     if "turbulence_intensity" in df.columns:
         df["turb_raw"] = df["turbulence_intensity"].fillna("").str.upper()
@@ -154,107 +169,185 @@ def fetch_live_pireps():
     return df.dropna(subset=["severity"]).copy()
 
 # ---------------------------------------------------------------------------
-# 3. Plot a Single Map (1080x1080 Square for Instagram)
+# 3. Determine Today's Coffeehouse Sky Vibe
 # ---------------------------------------------------------------------------
-def plot_map(cfg, df, timestamp_str):
-    fig = plt.figure(figsize=(10.8, 10.8), dpi=100, facecolor="#0b132b")
-    ax = plt.axes(projection=ccrs.PlateCarree())
+def get_sky_vibe(df):
+    counts = df["severity"].value_counts().to_dict()
+    mod = counts.get("MOD", 0)
+    sev = counts.get("SEV", 0) + counts.get("EXTM", 0)
+
+    if sev > 3:
+        return (
+            "TODAY'S ROAST: DOUBLE-SHOT BUMPS",
+            "Mother Nature brought a little extra spice to the upper levels—put a lid on your latte and keep that seatbelt low and tight!",
+        )
+    if mod > 25:
+        return (
+            "TODAY'S ROAST: MEDIUM CHOP BLEND",
+            "Active sky energy across the U.S. today, with plenty of smooth pockets mixed in with a few bumpy brews.",
+        )
+    return (
+        "TODAY'S ROAST: POUR-OVER SMOOTH",
+        "Mostly mellow cruising across the board today—go ahead and trust the tray table with that hot coffee!",
+    )
+
+# ---------------------------------------------------------------------------
+# 4. Plot a Single Branded Map (1080x1080 Square for Instagram)
+# ---------------------------------------------------------------------------
+def plot_map(cfg, df, timestamp_str, roast_badge):
+    fig = plt.figure(figsize=(10.8, 10.8), dpi=100, facecolor=THEME["bg"])
+
+    # Outer double-border "Cafe Menu Card" frame
+    border_outer = mpatches.Rectangle(
+        (0.015, 0.015), 0.97, 0.97,
+        transform=fig.transFigure, fill=False,
+        edgecolor=THEME["accent"], linewidth=1.6, alpha=0.75,
+    )
+    border_inner = mpatches.Rectangle(
+        (0.023, 0.023), 0.954, 0.954,
+        transform=fig.transFigure, fill=False,
+        edgecolor=THEME["text_sub"], linewidth=0.6, alpha=0.45,
+    )
+    fig.add_artist(border_outer)
+    fig.add_artist(border_inner)
+
+    # Map axes with breathing room for header & footer
+    ax = fig.add_axes([0.055, 0.14, 0.89, 0.67], projection=ccrs.PlateCarree())
     ax.set_extent(cfg["extent"], crs=ccrs.PlateCarree())
 
     # Base map styling
-    ax.add_feature(cfeature.OCEAN, facecolor="#0f1e3a")
-    ax.add_feature(cfeature.LAND, facecolor="#1c2541")
-    ax.add_feature(cfeature.COASTLINE, edgecolor="#5bc0be", linewidth=0.8)
-    ax.add_feature(cfeature.STATES, edgecolor="#3a506b", linewidth=0.5)
-    ax.add_feature(cfeature.BORDERS, edgecolor="#5bc0be", linewidth=0.8)
+    ax.add_feature(cfeature.OCEAN, facecolor=THEME["ocean"])
+    ax.add_feature(cfeature.LAND, facecolor=THEME["land"])
+    ax.add_feature(cfeature.COASTLINE, edgecolor=THEME["coast"], linewidth=0.9)
+    ax.add_feature(cfeature.STATES, edgecolor=THEME["states"], linewidth=0.6)
+    ax.add_feature(cfeature.BORDERS, edgecolor=THEME["coast"], linewidth=0.9)
 
-    # Draw great-circle route lines
+    for spine in ax.spines.values():
+        spine.set_edgecolor(THEME["accent"])
+        spine.set_linewidth(1.2)
+        spine.set_alpha(0.75)
+
+    # Great-circle route lines
     for orig, dest in cfg["routes"]:
         lat1, lon1 = AIRPORTS[orig]
         lat2, lon2 = AIRPORTS[dest]
         ax.plot(
             [lon1, lon2], [lat1, lat2],
-            color="#a8dadc", linewidth=1.3, alpha=0.45,
-            linestyle="--", transform=ccrs.Geodetic(),
+            color=THEME["route"], linewidth=1.35, alpha=0.42,
+            linestyle="--", transform=ccrs.Geodetic(), zorder=2,
         )
 
     # Plot live PIREPs sorted so higher severity draws on top
     df_sorted = df.assign(rank=df["severity"].map(lambda s: SEVERITY_MAP[s][2])).sort_values("rank")
     for sev, group in df_sorted.groupby("severity", sort=False):
         color, _, rank = SEVERITY_MAP[sev]
-        size = 36 + (rank * 18)
+        size = 38 + (rank * 20)
         ax.scatter(
             group["longitude"], group["latitude"],
-            c=color, s=size, alpha=0.85, edgecolors="white", linewidths=0.4,
+            c=color, s=size, alpha=0.88,
+            edgecolors=THEME["bg"], linewidths=0.5,
             transform=ccrs.PlateCarree(), zorder=4 + rank,
         )
 
-    # Plot airport codes
+    # Airport pins & espresso-pill labels
     for code in cfg["airports"]:
         lat, lon = AIRPORTS[code]
-        ax.plot(lon, lat, marker="o", color="white", markersize=5, transform=ccrs.PlateCarree(), zorder=10)
+        ax.plot(
+            lon, lat, marker="o", color=THEME["text_main"],
+            markeredgecolor=THEME["bg"], markersize=5.5,
+            transform=ccrs.PlateCarree(), zorder=10,
+        )
         ax.text(
             lon + 0.4, lat + 0.4, code,
-            color="white", fontsize=9.5, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#0b132b", edgecolor="#5bc0be", alpha=0.85),
+            color=THEME["text_main"], fontsize=9.2, fontweight="bold",
+            family="monospace",
+            bbox=dict(
+                boxstyle="round,pad=0.2",
+                facecolor=THEME["badge_bg"],
+                edgecolor=THEME["accent"],
+                linewidth=0.8,
+                alpha=0.92,
+            ),
             transform=ccrs.PlateCarree(), zorder=11,
         )
 
-    # Title & Date Stamp
-    plt.suptitle(cfg["title"], color="white", fontsize=19, fontweight="bold", y=0.95)
-    ax.set_title(
-        f"Live Pilot Reports (PIREPs)  |  {timestamp_str}",
-        color="#a8dadc", fontsize=13, pad=12,
+    # Branded Top Header
+    fig.text(
+        0.5, 0.94, "JETSTREAM CAFE  •  DAILY SKY FORECAST",
+        ha="center", va="center", color=THEME["accent"],
+        fontsize=12.5, fontweight="bold", family="monospace",
+    )
+    fig.text(
+        0.5, 0.892, cfg["title"],
+        ha="center", va="center", color=THEME["text_main"],
+        fontsize=22, fontweight="bold",
+    )
+    fig.text(
+        0.5, 0.85, f"Live Pilot Reports (PIREPs)   |   {timestamp_str}",
+        ha="center", va="center", color=THEME["text_sub"],
+        fontsize=12.5,
     )
 
-    # Legend
+    # Roast Badge (top-right pill) & Slide Counter (top-left pill)
+    fig.text(
+        0.055, 0.822, f"  {cfg['slide']}  ",
+        ha="left", va="center", color=THEME["bg"],
+        fontsize=9.5, fontweight="bold", family="monospace",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor=THEME["text_sub"], edgecolor="none"),
+    )
+    fig.text(
+        0.945, 0.822, f"  {roast_badge}  ",
+        ha="right", va="center", color=THEME["bg"],
+        fontsize=9.5, fontweight="bold", family="monospace",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor=THEME["accent"], edgecolor="none"),
+    )
+
+    # Legend below map
     handles = [
-        plt.Line2D([0], [0], marker="o", color="w", label=label,
-                   markerfacecolor=color, markersize=10, linestyle="None")
+        plt.Line2D(
+            [0], [0], marker="o", color="none", label=label,
+            markerfacecolor=color, markeredgecolor=THEME["text_main"],
+            markeredgewidth=0.5, markersize=11, linestyle="None",
+        )
         for color, label, _ in SEVERITY_MAP.values()
     ]
-    ax.legend(
-        handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.10),
-        ncol=5, frameon=False, labelcolor="white", fontsize=11,
+    fig.legend(
+        handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.068),
+        ncol=5, frameon=False, labelcolor=THEME["text_main"], fontsize=11.5,
+        columnspacing=1.3, handletextpad=0.4,
     )
 
+    # Branded Footer
     fig.text(
-        0.5, 0.02,
-        "Data: NOAA Aviation Weather Center (aviationweather.gov)  •  For informational/entertainment use",
-        ha="center", color="#8d99ae", fontsize=9,
+        0.5, 0.04,
+        "@jetstreamcafe  •  Live Data: NOAA Aviation Weather Center (aviationweather.gov)",
+        ha="center", va="center", color=THEME["text_sub"], fontsize=9.8,
     )
 
-    plt.tight_layout(rect=[0.02, 0.05, 0.98, 0.92])
     plt.savefig(cfg["filename"], facecolor=fig.get_facecolor())
     plt.close(fig)
     print(f"Saved {cfg['filename']}")
 
 # ---------------------------------------------------------------------------
-# 4. Build a Positive, Lightly Humorous Caption
+# 5. Build a Positive, Lightly Humorous Jetstream Cafe Caption
 # ---------------------------------------------------------------------------
-def build_caption(df, timestamp_str):
+def build_caption(df, timestamp_str, roast_badge, vibe):
     counts = df["severity"].value_counts().to_dict()
     smooth = counts.get("NEG", 0)
     light = counts.get("LGT", 0)
     mod = counts.get("MOD", 0)
     sev = counts.get("SEV", 0) + counts.get("EXTM", 0)
 
-    if sev > 3:
-        vibe = "Mother Nature brought a little extra spice to the upper levels today—keep those seatbelts low and tight!"
-    elif mod > 25:
-        vibe = "Classic active sky energy across the U.S. today, with plenty of smooth pockets mixed in with a few bumps."
-    else:
-        vibe = "Mostly mellow cruising across the board today—great weather for trusting the tray table!"
+    return f"""Jetstream Cafe Daily Sky Report — {timestamp_str}
 
-    return f"""Live U.S. & Hawaiʻi Sky Report — {timestamp_str}
-
-Sky Vibe: {vibe}
+{roast_badge}
+{vibe}
 
 Live PIREP Breakdown (recent pilot reports):
-- Smooth Sailing: {smooth}
-- Light Chop: {light}
-- Moderate Bumps: {mod}
-- Severe / Extreme: {sev}
+- Smooth Sip: {smooth}
+- Light Foam: {light}
+- Bumpy Brew: {mod}
+- Spill Alert / Hold the Mug: {sev}
 
 Swipe through all 3 maps to check your corridor:
 1) Hawaiʻi & Alaska ↔ Mainland
@@ -263,13 +356,13 @@ Swipe through all 3 maps to check your corridor:
 
 Friendly Reminder: Turbulence is uncomfortable, not unsafe—just potholes in the sky. Modern airliners are built to handle way more bounce than this. Enjoy the view and grab that extra Biscoff cookie!
 
-Drop your next route below and let's see how the skies are looking!
+Where are you flying next? Drop your route below and grab a virtual coffee at the cafe!
 
-#AviationDaily #LiveTurbulence #HawaiiFlights #SmoothSkies #FlightReport #NervousFlyer #AvGeek #TravelTips
+#JetstreamCafe #AviationDaily #LiveTurbulence #HawaiiFlights #SmoothSkies #FlightReport #NervousFlyer #AvGeek
 """
 
 # ---------------------------------------------------------------------------
-# 5. Main Execution
+# 6. Main Execution
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     now_hst = datetime.now(timezone.utc).astimezone(ZoneInfo("Pacific/Honolulu"))
@@ -279,10 +372,12 @@ if __name__ == "__main__":
     pireps = fetch_live_pireps()
     print(f"Loaded {len(pireps)} turbulence PIREPs.")
 
-    for cfg in MAPS:
-        plot_map(cfg, pireps, ts)
+    roast_badge, vibe = get_sky_vibe(pireps)
 
-    caption = build_caption(pireps, ts)
+    for cfg in MAPS:
+        plot_map(cfg, pireps, ts, roast_badge)
+
+    caption = build_caption(pireps, ts, roast_badge, vibe)
     with open("instagram_caption.txt", "w", encoding="utf-8") as f:
         f.write(caption)
 
