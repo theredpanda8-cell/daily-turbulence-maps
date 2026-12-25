@@ -1,11 +1,11 @@
 💨 Tailwind Express — Live 34,000 ft Jetstream Report
 
-Fastest ride today: LAX → JFK (+53 kt average wind)
+Fastest ride today: HNL → LAX (+82 kt average wind)
 
-• HNL → LAX: +49 kt (saves ~27 min)
-• SFO → JFK: +47 kt (saves ~27 min)
-• LAX → JFK: +53 kt (saves ~28 min)
-• HNL → HND: -55 kt (adds ~54 min)
+• HNL → LAX: +82 kt (saves ~42 min)
+• SFO → JFK: +57 kt (saves ~32 min)
+• LAX → JFK: +50 kt (saves ~27 min)
+• HNL → HND: -54 kt (adds ~53 min)
 
 ☕ Coffee Call: Double Cortado — Solid tailwind push across the corridor.
 
